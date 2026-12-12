@@ -154,6 +154,8 @@ async def llm_stream_completion(
     stream_options: Optional[Any] = None,
     reasoning_effort: Optional[str] = None,
     thinking_budget: Optional[int] = None,
+    *,
+    max_completion_tokens: Optional[int] = None,
     **kwargs: Any,
 ) -> Any:
     """Streaming LLM completion. Returns an async iterable of chunk objects."""
@@ -161,6 +163,7 @@ async def llm_stream_completion(
         model, messages,
         api_key=api_key,
         max_tokens=max_tokens,
+        max_completion_tokens=max_completion_tokens,
         temperature=temperature,
         top_p=top_p,
         stop=stop,
