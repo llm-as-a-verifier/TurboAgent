@@ -297,9 +297,8 @@ def main() -> int:
     n_skip = sum(r.status == "skip" for r in results)
     print(f"Summary: {n_ok} ✅  {n_fail} ❌  {n_warn} ⚠️   {n_skip} ⚪️")
 
-    # Exit non-zero if any *configured* key (one a config slot references) is
-    # failing — handy for scripting / CI.
-    configured_fail = any(r.status == "fail" and r.roles for r in results)
+    # An unused provider may be skipped; a missing configured key is a failure.
+    configured_fail = any(r.roles and r.status in ("fail", "skip") for r in results)
     return 1 if configured_fail else 0
 
 
