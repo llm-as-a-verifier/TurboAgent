@@ -81,7 +81,7 @@ def _build_kwargs(
         kwargs["frequency_penalty"] = frequency_penalty
     if logit_bias is not None:
         kwargs["logit_bias"] = logit_bias
-    if stream_options is not None:
+    if stream and stream_options is not None:
         kwargs["stream_options"] = stream_options
     if reasoning_effort is not None:
         kwargs["reasoning_effort"] = reasoning_effort
@@ -157,6 +157,8 @@ async def llm_stream_completion(
     **kwargs: Any,
 ) -> Any:
     """Streaming LLM completion. Returns an async iterable of chunk objects."""
+    if stream_options is None and model.startswith("deepseek/"):
+        stream_options = {"include_usage": False}
     params = _build_kwargs(
         model, messages,
         api_key=api_key,

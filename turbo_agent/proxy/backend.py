@@ -688,7 +688,8 @@ class Backend:
             req_log["elapsedMs"] = (time.monotonic() - start) * 1000
             save_request_log(req_log, self.config.log_dir)
             self._spawn_progress(params["messages"], best_resp, req_log)
-            async for event in self._replay_openai_sse(best_resp):
+            include_usage = (params.get("stream_options") or {}).get("include_usage", False)
+            async for event in self._replay_openai_sse(best_resp, include_usage):
                 yield event
             return
 
@@ -705,7 +706,7 @@ class Backend:
         yield "data: [DONE]\n\n"
 
     async def _replay_openai_sse(
-        self, response: dict,
+        self, response: dict, include_usage: bool,
     ) -> AsyncIterator[str]:
         choices = response.get("choices", [])
         choice = choices[0] if choices else {}
@@ -723,7 +724,13 @@ class Backend:
                 },
             ],
         }
+        if include_usage:
+            chunk["usage"] = None
         yield f"data: {json.dumps(chunk, default=str)}\n\n"
+        if include_usage and response.get("usage") is not None:
+            chunk["choices"] = []
+            chunk["usage"] = response["usage"]
+            yield f"data: {json.dumps(chunk, default=str)}\n\n"
         yield "data: [DONE]\n\n"
 
     def get_models_response(self) -> dict:
